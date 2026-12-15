@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0a">
+<title>BUKIT: демо страницы бронирования</title>
+<meta name="description" content="Демонстрационный прототип страницы бронирования студии с календарём и экраном владельца. Данные примерные, к реальной студии не подключено.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="BUKIT: демо страницы бронирования">
+<meta property="og:description" content="Интерактивный прототип: тариф, дата, свободное время, цена и экран владельца. Демонстрация, не реальное расписание.">
+<meta property="og:image" content="https://borzenkovvladislav2003-web.github.io/demo-bukit/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --bg:#0a0a0a; --card:#151515; --card2:#1c1c1c; --ink:#f4f1e8; --mute:#9a968b; --line:#2a2a2a; --accent:#ffd21f; --onaccent:#111; --ok:#7fd48a; --warn:#d9a24a; --bad:#ff7b6b; --serif:Georgia, "Times New Roman", serif; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; }
+  html.lock, html.lock body { overflow:hidden; }
+  body { font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); overflow-x:hidden; }
+  main { max-width:520px; margin:0 auto; padding:14px 16px calc(150px + env(safe-area-inset-bottom)); }
+  .view { animation:rise .35s ease both; }
+  @keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+  /* плашка «демо» */
+  .demo { font-size:12.5px; color:var(--mute); border:1px dashed var(--warn); border-radius:12px; padding:9px 12px; }
+  .demo b { color:var(--warn); letter-spacing:.06em; }
+  .demo summary { cursor:pointer; list-style:none; }
+  .demo summary::-webkit-details-marker { display:none; }
+  .demo summary u { color:var(--ink); text-underline-offset:3px; }
+  .demo ul { margin:8px 0 2px 16px; line-height:1.5; }
+  .dt { display:inline-block; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--warn); border:1px solid var(--warn); border-radius:5px; padding:0 5px; margin-left:6px; vertical-align:2px; white-space:nowrap; }
+
+  .logo { display:flex; align-items:center; gap:12px; margin-top:18px; }
+  .mark { width:46px; height:46px; flex:none; border-radius:50%; border:2px solid var(--accent); display:grid; place-items:center; color:var(--accent); font-family:var(--serif); font-weight:700; font-size:20px; box-shadow:0 0 16px rgba(255,210,31,.35); }
+  h1 { font-family:var(--serif); font-size:27px; line-height:1.1; }
+  h1 span { color:var(--accent); font-style:italic; }
+  .kicker { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+
+  .tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:16px; padding:4px; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  .tabs button { border:0; background:transparent; padding:11px 8px; border-radius:10px; font-weight:700; font-size:14.5px; color:var(--mute); min-height:44px; }
+  .tabs button[aria-selected="true"] { background:var(--accent); color:var(--onaccent); }
+
+  .sub { color:var(--mute); margin:14px 0 0; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .badge { font-size:12.5px; border:1px solid var(--line); background:var(--card); border-radius:999px; padding:6px 11px; color:var(--ink); }
+  .badge b { color:var(--accent); }
+
+  h2 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin:26px 0 10px; font-weight:700; }
+  .grid { display:grid; gap:8px; }
+  .g2 { grid-template-columns:repeat(2, 1fr); }
+  .g3 { grid-template-columns:repeat(3, 1fr); }
+  .g4 { grid-template-columns:repeat(4, 1fr); }
+  button { font:inherit; color:inherit; background:var(--card); border:1.5px solid var(--line); border-radius:12px; padding:12px; cursor:pointer; transition:border-color .15s, background .15s, transform .08s, opacity .15s; }
+  button:active:not(:disabled) { transform:scale(.97); }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  @media (hover:hover) { button:hover:not(:disabled):not([aria-pressed="true"]):not([aria-selected="true"]) { border-color:#4a4a4a; } }
+  button[aria-pressed="true"] { border-color:var(--accent); background:var(--accent); color:var(--onaccent); }
+  button:disabled { opacity:.3; cursor:default; }
+  .opt { text-align:left; min-width:0; }
+  .opt b { display:block; font-weight:700; }
+  .opt small { display:block; font-size:12.5px; opacity:.75; margin-top:3px; line-height:1.3; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; background:var(--accent); color:var(--onaccent); border-radius:6px; padding:1px 6px; margin-left:6px; vertical-align:2px; }
+  button[aria-pressed="true"] .tag { background:#111; color:var(--accent); }
+  .cell { padding:12px 4px; text-align:center; min-height:46px; }
+  .note { font-size:13px; color:var(--mute); margin-top:8px; }
+  .flash { font-size:13.5px; color:var(--accent); background:rgba(255,210,31,.1); border-radius:10px; padding:9px 12px; margin-top:12px; }
+
+  /* календарь */
+  .cal { background:var(--card); border:1.5px solid var(--line); border-radius:18px; overflow:hidden; margin-top:6px; }
+  .cal-head { padding:16px 16px 14px; background:linear-gradient(180deg,#1b1b1b,#141414); }
+  .cal-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .cal-top h3 { font-family:var(--serif); font-size:23px; }
+  .nav { display:flex; gap:8px; }
+  .nav button { width:44px; height:44px; padding:0; border-radius:12px; font-size:16px; }
+  .chips { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .chips button { padding:8px 12px; border-radius:999px; font-size:13.5px; font-weight:600; min-height:38px; }
+  .dow { display:grid; grid-template-columns:repeat(7,1fr); background:#111; padding:9px 10px 5px; text-align:center; font-size:11.5px; font-weight:700; color:var(--mute); }
+  .dow span:nth-child(n+6) { color:var(--warn); }
+  .days { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; padding:6px 10px 14px; background:#111; }
+  .d { aspect-ratio:1/1.05; padding:0; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-weight:700; font-size:15px; background:var(--card); min-width:0; }
+  .d i { width:5px; height:5px; border-radius:50%; background:var(--accent); }
+  .d.none { visibility:hidden; pointer-events:none; }
+  .d:disabled { opacity:.28; }
+  .d.today { border-style:dashed; }
+  .d[aria-pressed="true"] i { background:#111; }
+  .legend { display:flex; justify-content:center; flex-wrap:wrap; gap:6px 16px; font-size:12.5px; color:var(--mute); padding:10px 12px; background:#101010; border-top:1px solid var(--line); }
+  .legend i { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--accent); margin-right:6px; vertical-align:1px; }
+  .legend i.off { background:#444; }
+
+  .pickbox { padding:14px 16px 16px; border-top:1px solid var(--line); background:#121212; animation:rise .25s ease both; }
+  .pickhead { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .pill { font-size:13px; font-weight:700; border-radius:999px; padding:5px 11px; background:rgba(255,210,31,.14); color:var(--accent); }
+  .pill.g { background:rgba(127,212,138,.14); color:var(--ok); }
+  .slots { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .slot { padding:10px 2px; text-align:center; font-weight:700; min-height:48px; }
+  .slot small { display:block; font-size:11px; font-weight:500; opacity:.7; }
+
+  /* нижняя панель */
+  .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(12,12,12,.97); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-top:1px solid var(--line); padding:12px 16px calc(12px + env(safe-area-inset-bottom)); z-index:5; animation:rise .25s ease both; }
+  .bar .in { max-width:520px; margin:0 auto; display:flex; align-items:center; gap:14px; }
+  .total { flex:1; line-height:1.2; min-width:0; }
+  .total small { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; color:var(--mute); font-size:12.5px; overflow:hidden; line-height:1.3; }
+  .total b { font-size:22px; }
+  .send { background:var(--accent); border-color:var(--accent); color:var(--onaccent); font-weight:800; padding:14px 20px; min-height:48px; }
+  .send:disabled { opacity:.35; }
+
+  /* шторка */
+  .shade { position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:10; display:flex; align-items:flex-end; justify-content:center; animation:fade .2s ease both; }
+  @keyframes fade { from { opacity:0; } to { opacity:1; } }
+  .sheet { width:100%; max-width:520px; max-height:92vh; max-height:92dvh; overflow:auto; overscroll-behavior:contain; background:var(--card); border-radius:20px 20px 0 0; padding:20px 16px calc(20px + env(safe-area-inset-bottom)); border:1px solid var(--line); animation:up .28s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes up { from { transform:translateY(40px); opacity:0; } to { transform:none; opacity:1; } }
+  .sheet h3 { font-family:var(--serif); font-size:22px; outline:none; }
+  .sum { margin:12px 0 4px; background:var(--card2); border-radius:12px; padding:4px 12px; }
+  .row { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .row:last-child { border-bottom:0; }
+  .row span:first-child { color:var(--mute); flex:none; }
+  .row b { text-align:right; font-weight:600; min-width:0; overflow-wrap:anywhere; }
+  .xt { display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:left; width:100%; margin-top:8px; }
+  .xt b { font-weight:600; display:block; }
+  .xt small { display:block; font-size:12.5px; opacity:.75; }
+  .xt .p { white-space:nowrap; font-weight:700; }
+  .field { margin-top:8px; }
+  input[type=text] { width:100%; font:inherit; padding:13px; border:1.5px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); }
+  input[aria-invalid="true"] { border-color:var(--bad); }
+  input::placeholder { color:var(--mute); }
+  .fe { color:var(--bad); font-size:13px; margin-top:4px; min-height:0; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }
+  .consent { display:flex; gap:10px; align-items:flex-start; margin-top:12px; font-size:13.5px; color:var(--mute); cursor:pointer; }
+  .consent input { margin-top:3px; width:20px; height:20px; accent-color:var(--accent); flex:none; }
+  .error { color:var(--bad); font-size:14px; min-height:20px; margin-top:8px; }
+  .full { width:100%; margin-top:6px; }
+  .ghost { width:100%; margin-top:10px; background:transparent; min-height:46px; }
+  .link { background:none; border:0; padding:6px 0; color:var(--mute); font-size:13px; text-decoration:underline; text-underline-offset:3px; min-height:40px; }
+
+  /* после брони */
+  .ok { width:56px; height:56px; border-radius:50%; background:rgba(127,212,138,.14); color:var(--ok); display:grid; place-items:center; font-size:28px; margin-top:16px; animation:pop .45s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes pop { from { transform:scale(.4); opacity:0; } to { transform:none; opacity:1; } }
+  .big { font-family:var(--serif); font-size:26px; margin:10px 0 4px !important; text-transform:none !important; letter-spacing:0 !important; color:var(--ink) !important; }
+  .lead { color:var(--mute); }
+  .num { display:inline-block; font-weight:700; letter-spacing:.08em; background:var(--card2); border-radius:8px; padding:3px 9px; margin-top:8px; font-size:14px; }
+  .card { background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:14px; margin-top:14px; }
+  .card h4 { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--mute); margin-bottom:8px; font-weight:700; }
+  .tg { background:#1c2733; border-radius:14px; padding:12px 14px; font-size:14.5px; line-height:1.5; white-space:pre-line; border:1px solid #2a3a4c; overflow-wrap:anywhere; }
+  .tg .who { color:#6ab3f3; font-weight:700; display:block; margin-bottom:3px; }
+  .tg .time { display:block; text-align:right; font-size:11.5px; color:#7d8da0; margin-top:4px; }
+
+  /* расписание */
+  .tl { display:grid; grid-template-columns:62px repeat(12,minmax(0,1fr)); gap:3px; align-items:center; font-size:11px; color:var(--mute); }
+  .tl .cellb { height:28px; border-radius:5px; background:#262626; }
+  .tl .cellb.busy { background:#4a4a4a; }
+  .tl .cellb.mine { background:var(--accent); }
+  .tl .cellb.conf { background:var(--ok); }
+  .tl .hh { text-align:center; font-size:10px; }
+  .legend2 { display:flex; gap:6px 12px; font-size:12px; color:var(--mute); margin-top:10px; flex-wrap:wrap; }
+  .legend2 i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+
+  /* владелец */
+  .strip { display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; scroll-snap-type:x proximity; scrollbar-width:none; }
+  .strip::-webkit-scrollbar { display:none; }
+  .strip button { flex:none; width:54px; padding:8px 0; text-align:center; scroll-snap-align:center; line-height:1.2; }
+  .strip small { display:block; font-size:11px; opacity:.7; text-transform:uppercase; }
+  .strip b { font-size:17px; }
+  .strip i { display:block; width:5px; height:5px; border-radius:50%; background:var(--ok); margin:3px auto 0; }
+  .strip button[aria-pressed="true"] i { background:#111; }
+  .bk { margin-top:10px; padding:14px; border:1.5px solid var(--line); border-radius:14px; background:var(--card); }
+  .bk.sel { border-color:var(--accent); }
+  .bk-top { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .bk-top b { letter-spacing:.06em; }
+  .st { font-size:11.5px; font-weight:700; border-radius:999px; padding:3px 10px; white-space:nowrap; }
+  .st.new { background:rgba(255,210,31,.14); color:var(--accent); }
+  .st.confirmed { background:rgba(127,212,138,.14); color:var(--ok); }
+  .st.cancelled { background:rgba(255,123,107,.14); color:var(--bad); }
+  .bk p { margin-top:5px; font-size:14.5px; overflow-wrap:anywhere; }
+  .bk p.m { color:var(--mute); font-size:13.5px; }
+  .acts { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .acts button { padding:9px 12px; font-size:13.5px; min-height:42px; }
+  .empty { text-align:center; padding:22px 12px; color:var(--mute); font-size:14px; border:1.5px dashed var(--line); border-radius:14px; margin-top:10px; }
+  .empty button { margin-top:12px; }
+  footer { margin-top:28px; text-align:center; font-size:12px; color:var(--mute); }
+  [hidden] { display:none !important; }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <details class="demo" id="demoBox">
+    <summary><b>ДЕМО.</b> Прототип страницы бронирования, не реальная система. <u>Что здесь придумано</u></summary>
+    <ul>
+      <li>С сайта bukit-spb.ru: тарифы LIGHT и PRO, их состав, цены за час, «127 блогеров», «подтверждение за 15 минут», две комнаты. Условия «от 2 ч» и «от 4 ч» уточняются.</li>
+      <li>Придумано для показа: рабочие часы 10:00–22:00, начало каждый час, запись со следующего дня и на 75 дней вперёд, занятость слотов, названия и описания комнат, цена «Монтаж Reels» +3 000 ₽ в LIGHT, номера броней.</li>
+      <li>Расписание не связано с реальной студией. Заявки, Telegram и почта не подключены. Брони хранятся только в этом браузере.</li>
+    </ul>
+  </details>
+
+  <div class="logo"><div class="mark" aria-hidden="true">B</div>
+    <div><div class="kicker">Бронирование студии</div><h1>BUKIT <span>content-club</span></h1></div></div>
+
+  <div class="tabs" role="tablist" aria-label="Режим демо">
+    <button type="button" role="tab" id="tabGuest" aria-selected="true" aria-controls="guest">Для гостя</button>
+    <button type="button" role="tab" id="tabOwner" aria-selected="false" aria-controls="owner">Для владельца</button>
+  </div>
+
+  <!-- ======= ГОСТЬ ======= -->
+  <section id="guest" class="view" role="tabpanel" aria-labelledby="tabGuest">
+    <div id="booking">
+      <p class="sub">Студия контента в центре Петербурга. Выберите, что снимаем, и дату: свободное время и цена видны сразу, ждать звонка не нужно.</p>
+      <div class="badges"><span class="badge"><b>127</b> блогеров уже сняли здесь ролик <span class="dt">с сайта</span></span><span class="badge">Подтверждение за <b>15 минут</b></span></div>
+
+      <h2>Что снимаем</h2>
+      <div class="grid g2" id="tariffs"></div>
+      <p class="note" id="tariffHint" style="margin-top:6px"></p>
+      <div class="grid g4" id="hours" style="margin-top:10px"></div>
+      <div class="grid g3" id="rooms" style="margin-top:8px"></div>
+      <p class="note">Работаем <span id="openTxt"></span> <span class="dt">демо</span> Комнаты и их описания тоже демонстрационные.</p>
+
+      <h2>Дата</h2>
+      <p class="flash" id="flash" role="status" hidden></p>
+      <div class="cal">
+        <div class="cal-head">
+          <div class="cal-top"><h3 id="monthTitle"></h3><div class="nav"><button id="prev" type="button" aria-label="Предыдущий месяц">◀</button><button id="next" type="button" aria-label="Следующий месяц">▶</button></div></div>
+          <div class="chips" id="monthChips"></div>
+        </div>
+        <div class="dow"><span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span></div>
+        <div class="days" id="days"></div>
+        <div class="legend"><span><i></i>есть свободное время</span><span><i class="off"></i>всё занято</span><span class="dt">занятость демо</span></div>
+        <div class="pickbox" id="pickbox" hidden>
+          <div class="pickhead"><span class="pill" id="pickDate"></span><span class="pill g" id="pickCount"></span></div>
+          <div class="slots" id="slots"></div>
+          <p class="note" id="slotNote"></p>
+        </div>
+      </div>
+      <footer><button class="link" type="button" data-reset>Сбросить демонстрационные данные</button></footer>
+    </div>
+
+    <section id="done" hidden>
+      <div class="ok" aria-hidden="true">✓</div>
+      <h2 class="big" tabindex="-1" id="doneTitle">Демо-заявка принята</h2>
+      <p class="lead">В реальной версии подтверждение пришло бы в течение 15 минут. Сейчас это демонстрация: никуда ничего не отправлено.</p>
+      <span class="num" id="num"></span>
+      <div class="card"><h4>Ваша бронь</h4><div id="orderRows"></div></div>
+      <button class="send full" id="ics" type="button" style="margin-top:14px">Добавить в календарь</button>
+
+      <h2 style="margin-top:30px">Что получает владелец студии</h2>
+      <div class="card" style="margin-top:6px"><h4>Сообщение в Telegram (пример)</h4>
+        <div class="tg"><span class="who">BUKIT · новая бронь</span><span id="tgText"></span><span class="time" id="tgTime"></span></div>
+        <p class="note">В реальной версии то же придёт на почту и запишется в таблицу.</p></div>
+      <button class="send full" id="toOwner" type="button" style="margin-top:14px">Посмотреть экран владельца</button>
+      <button class="ghost" id="again" type="button">Забронировать ещё</button>
+    </section>
+  </section>
+
+  <!-- ======= ВЛАДЕЛЕЦ ======= -->
+  <section id="owner" class="view" role="tabpanel" aria-labelledby="tabOwner" hidden>
+    <p class="sub">Так студия видит брони: две комнаты на день, список заявок и готовое сообщение в Telegram. Данные демонстрационные и живут только в этом браузере.</p>
+    <h2>Расписание дня</h2>
+    <div class="strip" id="ostrip" role="group" aria-label="Выбор дня"></div>
+    <div class="card" style="margin-top:4px"><h4 id="oDayTitle"></h4>
+      <div class="tl" id="otl"></div>
+      <div class="legend2"><span><i style="background:#4a4a4a"></i>занято (демо)</span><span><i style="background:var(--accent)"></i>новая бронь</span><span><i style="background:var(--ok)"></i>подтверждена</span><span><i style="background:#262626"></i>свободно</span></div>
+    </div>
+
+    <h2>Брони <span class="dt" style="margin-left:0">демо</span></h2>
+    <div id="olist"></div>
+
+    <div class="card" id="otgCard" hidden><h4>Сообщение владельцу в Telegram (пример)</h4>
+      <div class="tg"><span class="who">BUKIT · новая бронь</span><span id="otgText"></span></div>
+      <p class="note">Реальный Telegram не подключён: так выглядело бы сообщение.</p></div>
+    <button class="ghost" type="button" data-reset>Сбросить демонстрационные данные</button>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden><div class="in">
+  <div class="total"><small id="barNote"></small><b id="barTotal"></b></div>
+  <button class="send" id="go" type="button">Продолжить</button>
+</div></div>
+
+<div class="shade" id="shade" hidden>
+  <form class="sheet" id="form" novalidate role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle" tabindex="-1">Почти готово</h3>
+    <div class="sum" id="sum"></div>
+    <div id="extras"></div>
+    <div class="field"><input type="text" id="name" placeholder="Имя" autocomplete="name" aria-label="Имя"><p class="fe" id="nameE"></p></div>
+    <div class="field"><input type="text" id="contact" placeholder="Телефон или @telegram" autocomplete="off" inputmode="text" aria-label="Телефон или Telegram"><p class="fe" id="contactE"></p></div>
+    <p class="note" style="margin-top:2px">Достаточно одного контакта. Это демо: ничего не отправляется.</p>
+    <input type="text" id="site" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="consent"><input type="checkbox" id="agree"><span>Согласен на обработку персональных данных и с условиями бронирования (демо)</span></label>
+    <p class="error" id="error" role="alert"></p>
+    <button class="send full" type="submit" id="submitBtn">Забронировать</button>
+    <button class="ghost" type="button" id="close">Назад</button>
+  </form>
+</div>
+
+<script>
+// Чтобы поменять тарифы, цены, комнаты или время работы, правится только этот блок.
+// Помечено «демо» — значения придуманы для показа, не подтверждены студией.
+const CONFIG = {
+  tariffs: [
+    { id: 'light', name: 'LIGHT', detail: 'свет, штативы, 2 комнаты, вы снимаете сами', price2: 3000, price4: 2500 },
+    { id: 'pro',   name: 'PRO',   detail: 'всё из LIGHT, монтаж 1 Reels, реквизит, чат-поддержка', price2: 4500, price4: 4000, tag: 'популярный' },
+  ],
+  rooms: [
+    { id: 'any', name: 'Любая', detail: 'подберём свободную' },
+    { id: 'a', name: 'Комната 1', detail: 'тёплый фон, неон (демо)' },
+    { id: 'b', name: 'Комната 2', detail: 'светлый фон, растения (демо)' },
+  ],
+  hours: [2, 3, 4, 6],
+  openFrom: 10,   // демо
+  closeAt: 22,    // демо
+  daysAhead: 75,  // демо
+  extras: [
+    { id: 'reels', name: 'Монтаж Reels', detail: 'в PRO включён в тариф', price: 3000, includedIn: 'pro', demoPrice: true },
+    { id: 'guide', name: 'Гайд «10 поз для камеры»', detail: 'PDF на почту', price: 0, free: true },
+  ],
+};
+const TZ = 'Europe/Moscow';
+const STORE = 'bukit-demo-v1';
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MGEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const MSHORT = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const WD = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const WDS = ['вс','пн','вт','ср','чт','пт','сб'];
+const STATUS = { new: 'Новая', confirmed: 'Подтверждена', cancelled: 'Отменена' };
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, '0');
+const rub = (n) => n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ') + ' ₽';
+const OPEN = CONFIG.openFrom, CLOSE = CONFIG.closeAt;
+const roomsReal = CONFIG.rooms.filter((r) => r.id !== 'any');
+const roomById = (id) => CONFIG.rooms.find((r) => r.id === id);
+
+/* ---------- даты: «сегодня» по Москве, дни — целые числа (UTC) ---------- */
+const dn = (y, m, d) => Math.round(Date.UTC(y, m, d) / 86400000);
+const fromN = (n) => { const x = new Date(n * 86400000); return { y: x.getUTCFullYear(), m: x.getUTCMonth(), d: x.getUTCDate(), wd: x.getUTCDay() }; };
+function mskToday() {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const g = (t) => +p.find((x) => x.type === t).value;
+  return dn(g('year'), g('month') - 1, g('day'));
+}
+const TODAY = mskToday();
+const T = fromN(TODAY);
+const dateLabel = (n) => { const x = fromN(n); return `${x.d} ${MSHORT[x.m]} (${WDS[x.wd]})`; };
+const dateLong = (n) => { const x = fromN(n), w = WD[x.wd]; return `${w[0].toUpperCase()}${w.slice(1)}, ${x.d} ${MGEN[x.m]}`; };
+const isoDate = (n) => { const x = fromN(n); return `${x.y}${pad(x.m + 1)}${pad(x.d)}`; };
+
+/* ---------- хранилище броней (localStorage, с запасным вариантом в памяти) ---------- */
+let mem = { seq: 0, bookings: [] };
+function db() {
+  try { const r = localStorage.getItem(STORE); if (r) { const o = JSON.parse(r); if (o && Array.isArray(o.bookings)) { mem = o; return o; } } } catch (e) { /* приватный режим */ }
+  return mem;
+}
+function saveDb(o) { mem = o; try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) { /* только в памяти */ } }
+const active = (b) => b.status !== 'cancelled';
+
+/* ---------- демо-занятость: стабильная по календарной дате, выходные плотнее ---------- */
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const baseCache = {};
+function baseBusy(n, room) {
+  const k = n + room; if (baseCache[k]) return baseCache[k];
+  const set = new Array(24).fill(false), wd = fromN(n).wd;
+  const [lo, hi] = wd === 6 || wd === 0 ? [2, 3] : wd === 5 ? [1, 3] : [0, 2];
+  const r = rng(n * 131 + (room === 'a' ? 7 : 19));
+  const blocks = lo + Math.floor(r() * (hi - lo + 1));
+  for (let i = 0; i < blocks; i++) {
+    const len = 2 + Math.floor(r() * 3), st = OPEN + Math.floor(r() * (CLOSE - OPEN - len + 1));
+    for (let h = st; h < st + len; h++) set[h] = true;
+  }
+  return (baseCache[k] = set);
+}
+function bookingAt(n, room, h) { return db().bookings.find((b) => active(b) && b.n === n && b.room === room && h >= b.start && h < b.start + b.hours); }
+const isBusy = (n, room, h) => baseBusy(n, room)[h] || !!bookingAt(n, room, h);
+const roomFree = (n, room, h, hours) => { for (let k = 0; k < hours; k++) if (isBusy(n, room, h + k)) return false; return true; };
+
+const S = { tariff: CONFIG.tariffs[1], hours: 4, room: CONFIG.rooms[0], view: { y: T.y, m: T.m }, date: null, start: null, extras: new Set(), last: null, flash: '', oDay: TODAY + 1, sel: null, opener: null };
+
+function slotsFor(n, hours = S.hours, roomSel = S.room) {
+  const out = [], cands = roomSel.id === 'any' ? roomsReal : roomsReal.filter((r) => r.id === roomSel.id);
+  for (let h = OPEN; h + hours <= CLOSE; h++) { const free = cands.find((r) => roomFree(n, r.id, h, hours)); if (free) out.push({ h, room: free }); }
+  return out;
+}
+const rate = () => (S.hours >= 4 ? S.tariff.price4 : S.tariff.price2);
+function extrasCost() { let s = 0; for (const e of CONFIG.extras) if (S.extras.has(e.id) && e.includedIn !== S.tariff.id) s += e.price; return s; }
+const total = () => rate() * S.hours + extrasCost();
+
+function el(tag, text, cls) { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
+const dt = () => el('span', 'демо', 'dt');
+
+/* ---------- вкладки ---------- */
+function setTab(name, push = true) {
+  const owner = name === 'owner';
+  $('guest').hidden = owner; $('owner').hidden = !owner;
+  $('tabGuest').setAttribute('aria-selected', String(!owner)); $('tabOwner').setAttribute('aria-selected', String(owner));
+  if (push) { try { history.replaceState(null, '', owner ? '#owner' : location.pathname + location.search); } catch (e) { /* file:// */ } }
+  if (owner) { if (!S.oPicked) { const f = db().bookings.filter((b) => active(b) && b.n >= TODAY).sort((a, b) => a.n - b.n)[0]; S.oDay = f ? f.n : TODAY + 1; } renderOwner(); } renderBar();
+  closeSheet(false);
+}
+$('tabGuest').addEventListener('click', () => { setTab('guest'); scrollTo(0, 0); });
+$('tabOwner').addEventListener('click', () => { setTab('owner'); scrollTo(0, 0); });
+
+/* ---------- выбор параметров ---------- */
+function seg(box, items, current, render, onPick, cls) {
+  box.replaceChildren();
+  for (const it of items) {
+    const b = el('button', '', cls); b.type = 'button';
+    b.setAttribute('aria-pressed', String(current(it)));
+    b.append(...render(it));
+    b.addEventListener('click', () => onPick(it));
+    box.append(b);
+  }
+}
+function renderParams() {
+  seg($('tariffs'), CONFIG.tariffs, (t) => t.id === S.tariff.id, (t) => {
+    const b = el('b', t.name); if (t.tag) b.append(el('span', t.tag, 'tag'));
+    return [b, el('small', `${rub(t.price2)} / ч, от 4 ч ${rub(t.price4)} / ч`)];
+  }, (t) => { S.tariff = t; paramsChanged(); }, 'opt');
+  $('tariffHint').textContent = `${S.tariff.name}: ${S.tariff.detail}.`;
+  seg($('hours'), CONFIG.hours, (h) => h === S.hours, (h) => [el('span', `${h} ч`)], (h) => { S.hours = h; paramsChanged(); }, 'cell');
+  seg($('rooms'), CONFIG.rooms, (r) => r.id === S.room.id, (r) => [el('b', r.name), el('small', r.detail)], (r) => { S.room = r; paramsChanged(); }, 'opt');
+  $('openTxt').textContent = `${pad(OPEN)}:00–${pad(CLOSE)}:00, начало каждый час.`;
+}
+// после смены тарифа, часов или комнаты: оставляем выбор, если он ещё возможен, иначе объясняем
+function paramsChanged() {
+  S.flash = '';
+  if (S.date != null) {
+    const sl = slotsFor(S.date);
+    if (!sl.length) { S.flash = `На ${dateLabel(S.date)} при таких параметрах свободного времени нет. Выберите другую дату.`; S.date = null; S.start = null; }
+    else if (S.start) { const m = sl.find((s) => s.h === S.start.h); S.start = m || null; if (!m) S.flash = 'Это время недоступно при новых параметрах. Выберите другое.'; }
+  } else S.start = null;
+  render();
+}
+
+/* ---------- календарь ---------- */
+function renderCalendar() {
+  const first = dn(S.view.y, S.view.m, 1);
+  $('monthTitle').textContent = `${MONTHS[S.view.m]} ${S.view.y}`;
+  const chips = $('monthChips'); chips.replaceChildren();
+  for (let k = 0; k < 3; k++) {
+    const x = fromN(dn(T.y, T.m + k, 1));
+    const b = el('button', `${MONTHS[x.m]} ${x.y}`); b.type = 'button';
+    b.setAttribute('aria-pressed', String(x.m === S.view.m && x.y === S.view.y));
+    b.addEventListener('click', () => { S.view = { y: x.y, m: x.m }; renderCalendar(); });
+    chips.append(b);
+  }
+  const grid = $('days'); grid.replaceChildren();
+  const lead = (fromN(first).wd + 6) % 7;
+  for (let i = 0; i < lead; i++) grid.append(el('span', '', 'd none'));
+  const count = new Date(Date.UTC(S.view.y, S.view.m + 1, 0)).getUTCDate();
+  for (let day = 1; day <= count; day++) {
+    const n = dn(S.view.y, S.view.m, day), diff = n - TODAY;
+    const b = el('button', '', 'd' + (diff === 0 ? ' today' : '')); b.type = 'button';
+    b.append(el('span', String(day)));
+    const ok = diff >= 1 && diff <= CONFIG.daysAhead && slotsFor(n).length > 0;
+    if (ok) b.append(el('i'));
+    b.disabled = !ok;
+    b.setAttribute('aria-label', `${day} ${MGEN[S.view.m]}, ${ok ? 'есть свободное время' : diff < 1 ? 'недоступно' : 'всё занято'}`);
+    b.setAttribute('aria-pressed', String(S.date === n));
+    b.addEventListener('click', () => { S.date = n; S.start = null; S.flash = ''; renderFlash(); renderCalendar(); renderPick(); renderBar(); });
+    grid.append(b);
+  }
+  const mi = (S.view.y - T.y) * 12 + S.view.m - T.m;
+  $('prev').disabled = mi <= 0; $('next').disabled = mi >= 2;
+}
+$('prev').addEventListener('click', () => { const x = fromN(dn(S.view.y, S.view.m - 1, 1)); S.view = { y: x.y, m: x.m }; renderCalendar(); });
+$('next').addEventListener('click', () => { const x = fromN(dn(S.view.y, S.view.m + 1, 1)); S.view = { y: x.y, m: x.m }; renderCalendar(); });
+
+function renderFlash() { const f = $('flash'); f.textContent = S.flash; f.hidden = !S.flash; }
+function renderPick() {
+  const box = $('pickbox');
+  if (S.date == null) { box.hidden = true; return; }
+  box.hidden = false;
+  const slots = slotsFor(S.date);
+  $('pickDate').textContent = dateLong(S.date);
+  $('pickCount').textContent = `${slots.length} вариантов начала`;
+  const wrap = $('slots'); wrap.replaceChildren();
+  for (const s of slots) {
+    const b = el('button', '', 'slot'); b.type = 'button';
+    b.append(el('span', `${pad(s.h)}:00`), el('small', s.room.name.replace('Комната ', 'К')));
+    b.setAttribute('aria-pressed', String(!!S.start && S.start.h === s.h));
+    b.addEventListener('click', () => { S.start = s; renderPick(); renderBar(); });
+    wrap.append(b);
+  }
+  $('slotNote').textContent = S.start ? `Съёмка ${pad(S.start.h)}:00–${pad(S.start.h + S.hours)}:00, ${S.start.room.name}` : 'Выберите время начала. Под временем указана свободная комната.';
+}
+function renderBar() {
+  const bar = $('bar');
+  if (!S.start || S.date == null || !$('owner').hidden || !$('done').hidden) { bar.hidden = true; return; }
+  bar.hidden = false;
+  $('barTotal').textContent = rub(total());
+  $('barNote').textContent = `${dateLabel(S.date)}, ${pad(S.start.h)}:00–${pad(S.start.h + S.hours)}:00 · ${S.start.room.name}`;
+}
+function render() { renderParams(); renderFlash(); renderCalendar(); renderPick(); renderBar(); }
+
+/* ---------- шторка с формой ---------- */
+function openSheet() {
+  const sum = $('sum'); sum.replaceChildren();
+  const rows = [['Тариф', `${S.tariff.name}, ${S.hours} ч`], ['Когда', `${dateLabel(S.date)}, ${pad(S.start.h)}:00–${pad(S.start.h + S.hours)}:00`], ['Комната', S.start.room.name]];
+  for (const [k, v] of rows) { const r = el('div', '', 'row'); r.append(el('span', k), el('b', v)); sum.append(r); }
+  renderExtras();
+  $('error').textContent = ''; for (const id of ['nameE', 'contactE']) $(id).textContent = '';
+  for (const id of ['name', 'contact']) $(id).removeAttribute('aria-invalid');
+  S.opener = document.activeElement;
+  $('shade').hidden = false; document.documentElement.classList.add('lock');
+  $('sheetTitle').focus({ preventScroll: true });
+}
+function closeSheet(restore = true) {
+  if ($('shade').hidden) return;
+  $('shade').hidden = true; document.documentElement.classList.remove('lock');
+  if (restore && S.opener && S.opener.focus) S.opener.focus({ preventScroll: true });
+}
+function renderExtras() {
+  const box = $('extras'); box.replaceChildren();
+  for (const e of CONFIG.extras) {
+    const incl = e.includedIn === S.tariff.id, on = S.extras.has(e.id) || incl;
+    const b = el('button', '', 'xt'); b.type = 'button'; b.setAttribute('aria-pressed', String(on));
+    const left = el('span'); const nm = el('b', e.name); left.append(nm, el('small', incl ? 'включён в ваш тариф' : e.detail));
+    const price = el('span', e.free ? 'бесплатно' : incl ? '0 ₽' : `+ ${rub(e.price)}`, 'p');
+    if (e.demoPrice && !incl) nm.append(dt());
+    b.append(left, price);
+    b.addEventListener('click', () => { if (incl) return; S.extras.has(e.id) ? S.extras.delete(e.id) : S.extras.add(e.id); renderExtras(); renderBar(); });
+    box.append(b);
+  }
+  $('submitBtn').textContent = `Забронировать · ${rub(total())}`;
+}
+$('go').addEventListener('click', openSheet);
+$('close').addEventListener('click', () => closeSheet());
+$('shade').addEventListener('click', (e) => { if (e.target === $('shade')) closeSheet(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+for (const id of ['name', 'contact']) $(id).addEventListener('focus', () => setTimeout(() => $(id).scrollIntoView({ block: 'center', behavior: 'smooth' }), 300));
+
+/* ---------- проверка контактов ---------- */
+function checkContact(v) {
+  const s = v.trim();
+  if (!s) return { err: 'Укажите телефон или Telegram.' };
+  if (/^\+?[\d\s()\-]+$/.test(s)) {
+    const d = s.replace(/\D/g, '');
+    if (d.length < 10 || d.length > 15) return { err: 'Телефон: от 10 цифр, например +7 999 123-45-67.' };
+    const value = s.startsWith('+') ? '+' + d : d.length === 11 && /^[78]/.test(d) ? '+7' + d.slice(1) : d.length === 10 ? '+7' + d : '+' + d;
+    const m = /^\+7(\d{3})(\d{3})(\d{2})(\d{2})$/.exec(value);
+    return { ok: true, value: m ? `+7 ${m[1]} ${m[2]}-${m[3]}-${m[4]}` : value };
+  }
+  const tg = s.replace(/^(https?:\/\/)?(t\.me\/)/i, '').replace(/^@/, '');
+  if (/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(tg)) return { ok: true, value: '@' + tg };
+  return { err: 'Нужен телефон или Telegram вида @username (от 5 символов).' };
+}
+function fieldErr(id, msg) { $(id + 'E').textContent = msg || ''; if (msg) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid'); }
+
+/* ---------- сообщения и расписание ---------- */
+function tgMessage(b) {
+  const x = b.extras && b.extras.length ? `Доп.: ${b.extras.join(', ')}\n` : '';
+  return `Бронь ${b.number} (ДЕМО)\n${b.name}, ${b.contact}\n${b.tariff} · ${b.hours} ч · ${b.roomName}\n${dateLabel(b.n)}, ${pad(b.start)}:00–${pad(b.start + b.hours)}:00\n${x}Сумма: ${rub(b.total)}\nСтатус: ${STATUS[b.status].toLowerCase()}`;
+}
+const timeRange = (b) => `${pad(b.start)}:00–${pad(b.start + b.hours)}:00`;
+function renderTimeline(box, n) {
+  box.replaceChildren(); box.append(el('span'));
+  for (let h = OPEN; h < CLOSE; h++) box.append(el('span', String(h), 'hh'));
+  for (const r of roomsReal) {
+    box.append(el('span', r.name));
+    for (let h = OPEN; h < CLOSE; h++) {
+      const bk = bookingAt(n, r.id, h);
+      const c = el('span', '', 'cellb' + (bk ? (bk.status === 'confirmed' ? ' conf' : ' mine') : baseBusy(n, r.id)[h] ? ' busy' : ''));
+      c.title = bk ? `${bk.number}, ${bk.name}` : '';
+      box.append(c);
+    }
+  }
+}
+
+/* ---------- отправка формы ---------- */
+$('form').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  if ($('site').value) return; // защита от ботов: скрытое поле
+  const name = $('name').value.trim(), cc = checkContact($('contact').value);
+  fieldErr('name', name.length < 2 ? 'Укажите имя (от 2 символов).' : '');
+  fieldErr('contact', cc.err || '');
+  if (name.length < 2 || cc.err) { $('error').textContent = ''; (name.length < 2 ? $('name') : $('contact')).focus(); return; }
+  if (!$('agree').checked) { $('error').textContent = 'Нужно согласие на обработку данных.'; return; }
+  // слот мог занять другой вкладкой этого же браузера: проверяем заново
+  if (!roomFree(S.date, S.start.room.id, S.start.h, S.hours)) {
+    closeSheet(); S.start = null; S.flash = 'Это время только что заняли. Выберите другое.'; render(); return;
+  }
+  const o = db();
+  o.seq = (o.seq || 0) + 1;
+  const extras = CONFIG.extras.filter((e) => S.extras.has(e.id) && e.includedIn !== S.tariff.id).map((e) => e.name);
+  const b = { id: 'b' + Date.now() + o.seq, number: 'BK-' + (1000 + o.seq), name, contact: cc.value, tariff: S.tariff.name, hours: S.hours, room: S.start.room.id, roomName: S.start.room.name, n: S.date, start: S.start.h, extras, total: total(), status: 'new', created: Date.now() };
+  o.bookings.push(b); saveDb(o);
+  S.last = b; S.sel = b.id; S.oDay = b.n; S.oPicked = true; S.extras = new Set(); S.start = null;
+  showDone(b);
+});
+function showDone(b) {
+  $('num').textContent = `Номер брони ${b.number}`;
+  const rows = $('orderRows'); rows.replaceChildren();
+  const list = [['Тариф', `${b.tariff}, ${b.hours} ч`], ['Комната', b.roomName], ['Когда', `${dateLabel(b.n)}, ${timeRange(b)}`], ['Имя', b.name], ['Контакт', b.contact], ...(b.extras.length ? [['Дополнительно', b.extras.join(', ')]] : []), ['К оплате', rub(b.total)]];
+  for (const [k, v] of list) { const r = el('div', '', 'row'); r.append(el('span', k), el('b', v)); rows.append(r); }
+  $('tgText').textContent = tgMessage(b);
+  const now = new Date(); $('tgTime').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  closeSheet(false); $('booking').hidden = true; $('done').hidden = false; renderBar();
+  scrollTo(0, 0); $('doneTitle').focus({ preventScroll: true });
+}
+$('again').addEventListener('click', () => { $('done').hidden = true; $('booking').hidden = false; S.date = null; S.start = null; S.flash = ''; render(); scrollTo(0, 0); });
+$('toOwner').addEventListener('click', () => { setTab('owner'); scrollTo(0, 0); });
+
+/* ---------- .ics (RFC 5545: DTSTAMP, TZID Europe/Moscow, экранирование, перенос строк) ---------- */
+const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+function fold(line) {
+  const enc = new TextEncoder(); let out = '', cur = '', bytes = 0;
+  for (const ch of line) { const l = enc.encode(ch).length; if (bytes + l > 74) { out += cur + '\r\n '; cur = ''; bytes = 1; } cur += ch; bytes += l; }
+  return out + cur;
+}
+function buildIcs(b) {
+  const f = (h) => `${isoDate(b.n)}T${pad(h)}0000`, nowU = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BUKIT demo//RU', 'CALSCALE:GREGORIAN',
+    'BEGIN:VTIMEZONE', 'TZID:Europe/Moscow', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0300', 'TZOFFSETTO:+0300', 'TZNAME:MSK', 'END:STANDARD', 'END:VTIMEZONE',
+    'BEGIN:VEVENT', `UID:${b.id}@bukit-demo`, `DTSTAMP:${nowU}`, `DTSTART;TZID=Europe/Moscow:${f(b.start)}`, `DTEND;TZID=Europe/Moscow:${f(b.start + b.hours)}`,
+    `SUMMARY:${esc(`BUKIT: съёмка (ДЕМО-бронь ${b.number})`)}`, `LOCATION:${esc(`BUKIT content-club, ${b.roomName}`)}`,
+    `DESCRIPTION:${esc('Демонстрационная бронь. В реальной студии не зарегистрирована.')}`, 'END:VEVENT', 'END:VCALENDAR'];
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
+$('ics').addEventListener('click', () => {
+  if (!S.last) return;
+  const url = URL.createObjectURL(new Blob([buildIcs(S.last)], { type: 'text/calendar;charset=utf-8' }));
+  const a = el('a'); a.href = url; a.download = `bukit-demo-${S.last.number}.ics`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+});
+
+/* ---------- экран владельца ---------- */
+function setStatus(id, st) { const o = db(), b = o.bookings.find((x) => x.id === id); if (b) { b.status = st; saveDb(o); } renderAll(); }
+function renderOwner() {
+  // полоса дней
+  const strip = $('ostrip'); strip.replaceChildren();
+  const bks = db().bookings.filter((b) => b.n >= TODAY);
+  for (let i = 0; i < 28; i++) {
+    const n = TODAY + i, x = fromN(n);
+    const b = el('button', '', ''); b.type = 'button'; b.setAttribute('aria-pressed', String(n === S.oDay));
+    b.append(el('small', WDS[x.wd]), el('b', String(x.d)));
+    if (bks.some((q) => q.n === n && active(q))) b.append(el('i'));
+    b.setAttribute('aria-label', dateLong(n));
+    b.addEventListener('click', () => { S.oDay = n; S.oPicked = true; renderOwner(); });
+    strip.append(b);
+  }
+  const selBtn = strip.querySelector('[aria-pressed="true"]');
+  if (selBtn) strip.scrollLeft = Math.max(0, selBtn.offsetLeft - strip.clientWidth / 2 + 27);
+  $('oDayTitle').textContent = dateLong(S.oDay);
+  renderTimeline($('otl'), S.oDay);
+  // список броней
+  const list = $('olist'); list.replaceChildren();
+  const all = bks.slice().sort((a, b) => a.n - b.n || a.start - b.start);
+  if (!all.length) {
+    const e = el('div', 'Броней пока нет. Забронируйте время на вкладке «Для гостя» — оно появится здесь. Или добавьте два примера.', 'empty');
+    const btn = el('button', 'Добавить 2 демо-брони', 'send'); btn.type = 'button'; btn.addEventListener('click', seedExamples); e.append(el('br'), btn);
+    list.append(e); $('otgCard').hidden = true; return;
+  }
+  if (!all.some((b) => b.id === S.sel)) S.sel = (all.slice().sort((a, b) => b.created - a.created)[0]).id;
+  for (const b of all) {
+    const c = el('div', '', 'bk' + (b.id === S.sel ? ' sel' : ''));
+    const top = el('div', '', 'bk-top'); top.append(el('b', b.number), el('span', STATUS[b.status], 'st ' + b.status));
+    c.append(top, el('p', `${b.name} · ${b.contact}`), el('p', `${dateLabel(b.n)}, ${timeRange(b)} · ${b.roomName}`, 'm'), el('p', `${b.tariff} · ${b.hours} ч · ${rub(b.total)}${b.extras.length ? ' · ' + b.extras.join(', ') : ''}`, 'm'));
+    const acts = el('div', '', 'acts');
+    const mk = (t, fn, cls) => { const x = el('button', t, cls || ''); x.type = 'button'; x.addEventListener('click', fn); acts.append(x); };
+    if (b.status === 'new') mk('Подтвердить', () => setStatus(b.id, 'confirmed'));
+    if (b.status !== 'cancelled') mk('Отменить', () => setStatus(b.id, 'cancelled'));
+    else mk('Вернуть', () => { if (roomFree(b.n, b.room, b.start, b.hours)) setStatus(b.id, 'new'); else alert('Это время уже занято.'); });
+    mk('Сообщение', () => { S.sel = b.id; renderOwner(); });
+    c.append(acts); list.append(c);
+  }
+  const sel = all.find((b) => b.id === S.sel);
+  $('otgCard').hidden = !sel; if (sel) $('otgText').textContent = tgMessage(sel);
+}
+function seedExamples() {
+  const people = [['Анна (пример)', '@anna_demo', 3, 'PRO'], ['Игорь (пример)', '+7 900 000-00-01', 2, 'LIGHT']];
+  const o = db(); let n = TODAY + 2;
+  for (const [name, contact, hours, tariff] of people) {
+    for (; n <= TODAY + 30; n++) {
+      const sl = slotsFor(n, hours, CONFIG.rooms[0]);
+      if (sl.length) {
+        const s = sl[Math.floor(sl.length / 2)], t = CONFIG.tariffs.find((x) => x.name === tariff);
+        o.seq = (o.seq || 0) + 1;
+        o.bookings.push({ id: 'b' + Date.now() + o.seq, number: 'BK-' + (1000 + o.seq), name, contact, tariff, hours, room: s.room.id, roomName: s.room.name, n, start: s.h, extras: [], total: (hours >= 4 ? t.price4 : t.price2) * hours, status: tariff === 'PRO' ? 'confirmed' : 'new', created: Date.now() });
+        saveDb(o); n++; break;
+      }
+    }
+  }
+  const first = db().bookings.filter((b) => active(b)).sort((a, b) => a.n - b.n)[0]; if (first) { S.oDay = first.n; S.oPicked = true; }
+  renderAll();
+}
+
+/* ---------- сброс демо-данных ---------- */
+function resetDemo() {
+  if (!confirm('Сбросить все демонстрационные брони в этом браузере?')) return;
+  try { localStorage.removeItem(STORE); } catch (e) { /* нет доступа */ }
+  mem = { seq: 0, bookings: [] };
+  S.date = null; S.start = null; S.extras = new Set(); S.last = null; S.sel = null; S.flash = ''; S.oDay = TODAY + 1; S.oPicked = false;
+  $('done').hidden = true; $('booking').hidden = false;
+  renderAll();
+}
+document.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', resetDemo));
+function renderAll() { render(); if (!$('owner').hidden) renderOwner(); }
+// брони из другой вкладки этого же браузера
+window.addEventListener('storage', (e) => { if (e.key === STORE) { if (S.date != null && S.start && !roomFree(S.date, S.start.room.id, S.start.h, S.hours)) { S.start = null; S.flash = 'Это время только что заняли. Выберите другое.'; } renderAll(); } });
+
+render();
+if (location.hash === '#owner') setTab('owner', false);
+</script>
+</body>
+</html>
