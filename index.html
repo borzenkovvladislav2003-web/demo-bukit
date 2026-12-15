@@ -181,6 +181,33 @@
   .empty { text-align:center; padding:22px 12px; color:var(--mute); font-size:14px; border:1.5px dashed var(--line); border-radius:14px; margin-top:10px; }
   .empty button { margin-top:12px; }
   footer { margin-top:28px; text-align:center; font-size:12px; color:var(--mute); }
+  .tabs { grid-template-columns:repeat(3,1fr); }
+  .tabs button { font-size:13.5px; padding:10px 4px; }
+  .kpi { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
+  .kp { background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:12px 8px; text-align:center; min-width:0; }
+  .kp b { display:block; font-size:18px; color:var(--accent); white-space:nowrap; }
+  .kp small { display:block; font-size:11.5px; color:var(--mute); margin-top:2px; line-height:1.25; }
+  .tl .cellb.pulse { animation:pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow:0 0 10px rgba(250,220,0,.65); } }
+  .sum.pb { margin:12px 0 0; }
+  .push { position:fixed; top:calc(10px + env(safe-area-inset-top)); left:50%; width:min(calc(100% - 24px),420px); z-index:30; display:flex; gap:12px; align-items:center; background:rgba(40,34,31,.97); border:1px solid #4a3f3a; border-radius:16px; padding:11px 14px; box-shadow:0 12px 30px rgba(0,0,0,.5); animation:drop 5.2s cubic-bezier(.2,.9,.2,1) both; }
+  .push .pi { width:38px; height:38px; border-radius:10px; background:var(--accent); color:var(--onaccent); display:grid; place-items:center; font-weight:800; flex:none; }
+  .push b { display:block; font-size:13.5px; }
+  .push span { display:block; font-size:13px; color:var(--mute); overflow-wrap:anywhere; }
+  @keyframes drop { 0% { transform:translate(-50%,-140%); opacity:0; } 7% { transform:translate(-50%,0); opacity:1; } 92% { transform:translate(-50%,0); opacity:1; } 100% { transform:translate(-50%,-140%); opacity:0; } }
+  .steps { counter-reset:st; list-style:none; margin:6px 0 0; }
+  .steps li { counter-increment:st; position:relative; padding:12px 12px 12px 52px; background:var(--card); border:1.5px solid var(--line); border-radius:14px; margin-top:8px; font-size:14.5px; }
+  .steps li::before { content:counter(st); position:absolute; left:12px; top:11px; width:28px; height:28px; border-radius:50%; background:var(--accent); color:var(--onaccent); font-weight:800; display:grid; place-items:center; }
+  .steps li b { display:block; }
+  .steps li small { color:var(--mute); font-size:13px; }
+  .faq { margin-top:8px; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:2px 14px; }
+  .faq summary { cursor:pointer; padding:12px 0; font-weight:600; list-style:none; display:flex; justify-content:space-between; gap:10px; }
+  .faq summary::-webkit-details-marker { display:none; }
+  .faq summary::after { content:'+'; color:var(--accent); font-weight:800; }
+  .faq[open] summary::after { content:'−'; }
+  .faq p { color:var(--mute); font-size:14px; padding:0 0 12px; }
+  .chk { list-style:none; margin-top:6px; } .chk li { padding:6px 0 6px 26px; position:relative; font-size:14.5px; } .chk li::before { content:'✓'; position:absolute; left:0; color:var(--ok); font-weight:800; }
+  .chk.no li::before { content:'–'; color:var(--warn); }
   [hidden] { display:none !important; }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 </style>
@@ -202,6 +229,7 @@
   <div class="tabs" role="tablist" aria-label="Режим демо">
     <button type="button" role="tab" id="tabGuest" aria-selected="true" aria-controls="guest">Для гостя</button>
     <button type="button" role="tab" id="tabOwner" aria-selected="false" aria-controls="owner">Для владельца</button>
+    <button type="button" role="tab" id="tabHow" aria-selected="false" aria-controls="how">Запуск</button>
   </div>
 
   <!-- ======= ГОСТЬ ======= -->
@@ -231,6 +259,8 @@
           <div class="pickhead"><span class="pill" id="pickDate"></span><span class="pill g" id="pickCount"></span></div>
           <div class="slots" id="slots"></div>
           <p class="note" id="slotNote"></p>
+          <div class="tl" id="pickTl" style="margin-top:12px"></div>
+          <div class="sum pb" id="pricebox" hidden></div>
         </div>
       </div>
       <footer><button class="link" type="button" data-reset>Сбросить демонстрационные данные</button></footer>
@@ -256,6 +286,8 @@
   <!-- ======= ВЛАДЕЛЕЦ ======= -->
   <section id="owner" class="view" role="tabpanel" aria-labelledby="tabOwner" hidden>
     <p class="sub">Так студия видит брони: две комнаты на день, список заявок и готовое сообщение в Telegram. Данные демонстрационные и живут только в этом браузере.</p>
+    <div class="kpi" id="okpi"></div>
+    <p class="note" style="text-align:center">Цифры демонстрационные: считаются по демо-занятости и броням из этого браузера.</p>
     <h2>Расписание дня</h2>
     <div class="strip" id="ostrip" role="group" aria-label="Выбор дня"></div>
     <div class="card" style="margin-top:4px"><h4 id="oDayTitle"></h4>
@@ -271,7 +303,47 @@
       <p class="note">Реальный Telegram не подключён: так выглядело бы сообщение.</p></div>
     <button class="ghost" type="button" data-reset>Сбросить демонстрационные данные</button>
   </section>
+  <!-- ======= ЗАПУСК ======= -->
+  <section id="how" class="view" role="tabpanel" aria-labelledby="tabHow" hidden>
+    <p class="sub">Что вы видите здесь и как это становится рабочим на вашем сайте. Всё ниже — план, в демо этого нет.</p>
+    <h2>Как это работает</h2>
+    <ol class="steps">
+      <li><b>Гость выбирает</b><small>тариф, часы, комнату и дату, видит свободное время и итоговую цену</small></li>
+      <li><b>Время закрепляется</b><small>слот сразу пропадает у остальных, двойной брони нет</small></li>
+      <li><b>Вам приходит заявка</b><small>в Telegram, на почту и в таблицу, с именем, контактом, тарифом и суммой</small></li>
+      <li><b>Вы подтверждаете или отменяете</b><small>отменённое время снова становится свободным</small></li>
+    </ol>
+    <h2>Что нужно от вас</h2>
+    <ul class="chk">
+      <li>Реальные часы работы и шаг начала</li>
+      <li>Правила переноса и отмены</li>
+      <li>Нужна ли предоплата</li>
+      <li>Где сейчас ведётся график (календарь, таблица, мессенджер)</li>
+      <li>Куда присылать заявки: Telegram, почта</li>
+    </ul>
+    <h2>Как встроить в сайт</h2>
+    <ul class="chk">
+      <li>Кнопка «Забронировать» на Tilda ведёт на отдельную страницу записи</li>
+      <li>Либо вставка блоком в страницу (вариант уточняется на этапе запуска)</li>
+    </ul>
+    <h2>Чего нет в демо</h2>
+    <ul class="chk no">
+      <li>Связи с вашим реальным расписанием</li>
+      <li>Отправки в Telegram и на почту</li>
+      <li>Оплаты</li>
+      <li>Общей базы броней: сейчас они хранятся только в браузере</li>
+    </ul>
+    <h2>Частые вопросы</h2>
+    <details class="faq"><summary>Что, если двое выберут одно время?</summary><p>Первый закрепляет слот, второй его уже не увидит. В демо попробуйте: после брони то же время пропадает из списка.</p></details>
+    <details class="faq"><summary>Как гость отменит или перенесёт бронь?</summary><p>Правила задаёте вы. В демо отмену делает владелец на вкладке «Для владельца», время сразу освобождается.</p></details>
+    <details class="faq"><summary>Можно ли брать предоплату?</summary><p>Можно подключить оплату. В демо её нет, и решать нужно вместе: нужна ли она вам.</p></details>
+    <details class="faq"><summary>Это ваше реальное расписание?</summary><p>Нет. Занятость придумана для показа. В рабочей версии расписание берётся из вашего календаря или таблицы.</p></details>
+    <details class="faq"><summary>Что с мобильной версией?</summary><p>Страница сделана под телефон: календарь, время и итог помещаются в экран, кнопка брони всегда под рукой.</p></details>
+  </section>
+
 </main>
+
+<div class="push" id="push" role="status" hidden><div class="pi" aria-hidden="true">B</div><div><b>BUKIT · новая бронь (демо)</b><span id="pushText"></span></div></div>
 
 <div class="bar" id="bar" hidden><div class="in">
   <div class="total"><small id="barNote"></small><b id="barTotal"></b></div>
@@ -373,7 +445,7 @@ function bookingAt(n, room, h) { return db().bookings.find((b) => active(b) && b
 const isBusy = (n, room, h) => baseBusy(n, room)[h] || !!bookingAt(n, room, h);
 const roomFree = (n, room, h, hours) => { for (let k = 0; k < hours; k++) if (isBusy(n, room, h + k)) return false; return true; };
 
-const S = { tariff: CONFIG.tariffs[1], hours: 4, room: CONFIG.rooms[0], view: { y: T.y, m: T.m }, date: null, start: null, extras: new Set(), last: null, flash: '', oDay: TODAY + 1, sel: null, opener: null };
+const S = { tariff: CONFIG.tariffs[1], hours: 4, room: CONFIG.rooms[0], view: { y: T.y, m: T.m }, date: null, start: null, extras: new Set(), last: null, flash: '', oDay: TODAY + 1, sel: null, opener: null, tab: 'guest', anim: false, animSlots: false };
 
 function slotsFor(n, hours = S.hours, roomSel = S.room) {
   const out = [], cands = roomSel.id === 'any' ? roomsReal : roomsReal.filter((r) => r.id === roomSel.id);
@@ -389,15 +461,13 @@ const dt = () => el('span', 'демо', 'dt');
 
 /* ---------- вкладки ---------- */
 function setTab(name, push = true) {
-  const owner = name === 'owner';
-  $('guest').hidden = owner; $('owner').hidden = !owner;
-  $('tabGuest').setAttribute('aria-selected', String(!owner)); $('tabOwner').setAttribute('aria-selected', String(owner));
-  if (push) { try { history.replaceState(null, '', owner ? '#owner' : location.pathname + location.search); } catch (e) { /* file:// */ } }
-  if (owner) { if (!S.oPicked) { const f = db().bookings.filter((b) => active(b) && b.n >= TODAY).sort((a, b) => a.n - b.n)[0]; S.oDay = f ? f.n : TODAY + 1; } renderOwner(); } renderBar();
-  closeSheet(false);
+  S.tab = name;
+  for (const t of ['guest', 'owner', 'how']) { $(t).hidden = t !== name; $('tab' + t[0].toUpperCase() + t.slice(1)).setAttribute('aria-selected', String(t === name)); }
+  if (push) { try { history.replaceState(null, '', name === 'guest' ? location.pathname + location.search : '#' + name); } catch (e) { /* file:// */ } }
+  if (name === 'owner') { if (!S.oPicked) { const f = db().bookings.filter((b) => active(b) && b.n >= TODAY).sort((a, b) => a.n - b.n)[0]; S.oDay = f ? f.n : TODAY + 1; } renderOwner(); }
+  renderBar(); closeSheet(false);
 }
-$('tabGuest').addEventListener('click', () => { setTab('guest'); scrollTo(0, 0); });
-$('tabOwner').addEventListener('click', () => { setTab('owner'); scrollTo(0, 0); });
+for (const t of ['guest', 'owner', 'how']) $('tab' + t[0].toUpperCase() + t.slice(1)).addEventListener('click', () => { setTab(t); scrollTo(0, 0); });
 
 /* ---------- выбор параметров ---------- */
 function seg(box, items, current, render, onPick, cls) {
@@ -442,7 +512,7 @@ function renderCalendar() {
     const x = fromN(dn(T.y, T.m + k, 1));
     const b = el('button', `${MONTHS[x.m]} ${x.y}`); b.type = 'button';
     b.setAttribute('aria-pressed', String(x.m === S.view.m && x.y === S.view.y));
-    b.addEventListener('click', () => { S.view = { y: x.y, m: x.m }; renderCalendar(); });
+    b.addEventListener('click', () => { S.view = { y: x.y, m: x.m }; S.anim = true; renderCalendar(); });
     chips.append(b);
   }
   const grid = $('days'); grid.replaceChildren();
@@ -452,20 +522,21 @@ function renderCalendar() {
   for (let day = 1; day <= count; day++) {
     const n = dn(S.view.y, S.view.m, day), diff = n - TODAY;
     const b = el('button', '', 'd' + (diff === 0 ? ' today' : '')); b.type = 'button';
+    if (S.anim) b.style.animation = `rise .35s ease ${Math.min(day * 12, 320)}ms both`;
     b.append(el('span', String(day)));
     const ok = diff >= 1 && diff <= CONFIG.daysAhead && slotsFor(n).length > 0;
     if (ok) b.append(el('i'));
     b.disabled = !ok;
     b.setAttribute('aria-label', `${day} ${MGEN[S.view.m]}, ${ok ? 'есть свободное время' : diff < 1 ? 'недоступно' : 'всё занято'}`);
     b.setAttribute('aria-pressed', String(S.date === n));
-    b.addEventListener('click', () => { S.date = n; S.start = null; S.flash = ''; renderFlash(); renderCalendar(); renderPick(); renderBar(); });
+    b.addEventListener('click', () => { S.date = n; S.start = null; S.flash = ''; S.animSlots = true; renderFlash(); renderCalendar(); renderPick(); renderBar(); });
     grid.append(b);
   }
   const mi = (S.view.y - T.y) * 12 + S.view.m - T.m;
-  $('prev').disabled = mi <= 0; $('next').disabled = mi >= 2;
+  $('prev').disabled = mi <= 0; $('next').disabled = mi >= 2; S.anim = false;
 }
-$('prev').addEventListener('click', () => { const x = fromN(dn(S.view.y, S.view.m - 1, 1)); S.view = { y: x.y, m: x.m }; renderCalendar(); });
-$('next').addEventListener('click', () => { const x = fromN(dn(S.view.y, S.view.m + 1, 1)); S.view = { y: x.y, m: x.m }; renderCalendar(); });
+$('prev').addEventListener('click', () => { const x = fromN(dn(S.view.y, S.view.m - 1, 1)); S.view = { y: x.y, m: x.m }; S.anim = true; renderCalendar(); });
+$('next').addEventListener('click', () => { const x = fromN(dn(S.view.y, S.view.m + 1, 1)); S.view = { y: x.y, m: x.m }; S.anim = true; renderCalendar(); });
 
 function renderFlash() { const f = $('flash'); f.textContent = S.flash; f.hidden = !S.flash; }
 function renderPick() {
@@ -478,18 +549,39 @@ function renderPick() {
   const wrap = $('slots'); wrap.replaceChildren();
   for (const s of slots) {
     const b = el('button', '', 'slot'); b.type = 'button';
+    if (S.animSlots) b.style.animation = `rise .3s ease ${wrap.children.length * 35}ms both`;
     b.append(el('span', `${pad(s.h)}:00`), el('small', s.room.name.replace('Комната ', 'К')));
     b.setAttribute('aria-pressed', String(!!S.start && S.start.h === s.h));
     b.addEventListener('click', () => { S.start = s; renderPick(); renderBar(); });
     wrap.append(b);
   }
+  S.animSlots = false;
+  renderTimeline($('pickTl'), S.date, S.start ? { room: S.start.room.id, start: S.start.h, hours: S.hours } : null);
+  renderPricebox();
   $('slotNote').textContent = S.start ? `Съёмка ${pad(S.start.h)}:00–${pad(S.start.h + S.hours)}:00, ${S.start.room.name}` : 'Выберите время начала. Под временем указана свободная комната.';
+}
+let shownTotal = 0, tweenTok = 0;
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setTotal(v) {
+  const e = $('barTotal'), tok = ++tweenTok;
+  if (reduceMotion || !shownTotal || shownTotal === v) { e.textContent = rub(v); shownTotal = v; return; }
+  const from = shownTotal, t0 = performance.now(); shownTotal = v;
+  (function f(t) { if (tok !== tweenTok) return; const k = Math.min(1, (t - t0) / 350); e.textContent = rub(Math.round(from + (v - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(f); })(t0);
+}
+function renderPricebox() {
+  const box = $('pricebox'); box.replaceChildren();
+  if (!S.start) { box.hidden = true; return; }
+  box.hidden = false;
+  const t = S.tariff, rows = [[`${S.hours} ч × ${rub(t.rate)}`, rub(t.rate * S.hours)]];
+  if (extrasCost()) rows.push(['Дополнительно', rub(extrasCost())]);
+  rows.push([`Обычная цена по сайту ${rub(t.old)} / ч`, `выгода ${rub((t.old - t.rate) * S.hours)}`]);
+  for (const [k, v] of rows) { const r = el('div', '', 'row'); r.append(el('span', k), el('b', v)); box.append(r); }
 }
 function renderBar() {
   const bar = $('bar');
-  if (!S.start || S.date == null || !$('owner').hidden || !$('done').hidden) { bar.hidden = true; return; }
+  if (!S.start || S.date == null || S.tab !== 'guest' || !$('done').hidden) { bar.hidden = true; return; }
   bar.hidden = false;
-  $('barTotal').textContent = rub(total());
+  setTotal(total());
   $('barNote').textContent = `${dateLabel(S.date)}, ${pad(S.start.h)}:00–${pad(S.start.h + S.hours)}:00 · ${S.start.room.name}`;
 }
 function render() { renderParams(); renderFlash(); renderCalendar(); renderPick(); renderBar(); }
@@ -554,14 +646,15 @@ function tgMessage(b) {
   return `Бронь ${b.number} (ДЕМО)\n${b.name}, ${b.contact}\n${b.tariff} · ${b.hours} ч · ${b.roomName}\n${dateLabel(b.n)}, ${pad(b.start)}:00–${pad(b.start + b.hours)}:00\n${x}Сумма: ${rub(b.total)}\nСтатус: ${STATUS[b.status].toLowerCase()}`;
 }
 const timeRange = (b) => `${pad(b.start)}:00–${pad(b.start + b.hours)}:00`;
-function renderTimeline(box, n) {
+function renderTimeline(box, n, hl) {
   box.replaceChildren(); box.append(el('span'));
   for (let h = OPEN; h < CLOSE; h++) box.append(el('span', String(h), 'hh'));
   for (const r of roomsReal) {
     box.append(el('span', r.name));
     for (let h = OPEN; h < CLOSE; h++) {
       const bk = bookingAt(n, r.id, h);
-      const c = el('span', '', 'cellb' + (bk ? (bk.status === 'confirmed' ? ' conf' : ' mine') : baseBusy(n, r.id)[h] ? ' busy' : ''));
+      const pv = !bk && hl && r.id === hl.room && h >= hl.start && h < hl.start + hl.hours;
+      const c = el('span', '', 'cellb' + (bk ? (bk.status === 'confirmed' ? ' conf' : ' mine') : pv ? ' mine pulse' : baseBusy(n, r.id)[h] ? ' busy' : ''));
       c.title = bk ? `${bk.number}, ${bk.name}` : '';
       box.append(c);
     }
@@ -597,7 +690,14 @@ function showDone(b) {
   $('tgText').textContent = tgMessage(b);
   const now = new Date(); $('tgTime').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
   closeSheet(false); $('booking').hidden = true; $('done').hidden = false; renderBar();
+  showPush(`${b.number} · ${b.name} · ${dateLabel(b.n)}, ${pad(b.start)}:00`);
   scrollTo(0, 0); $('doneTitle').focus({ preventScroll: true });
+}
+let pushTimer;
+function showPush(text) {
+  const p = $('push'); $('pushText').textContent = text; clearTimeout(pushTimer);
+  p.hidden = true; void p.offsetWidth; setTimeout(() => { p.hidden = false; }, 700);
+  pushTimer = setTimeout(() => { p.hidden = true; }, 6000);
 }
 $('again').addEventListener('click', () => { $('done').hidden = true; $('booking').hidden = false; S.date = null; S.start = null; S.flash = ''; render(); scrollTo(0, 0); });
 $('toOwner').addEventListener('click', () => { setTab('owner'); scrollTo(0, 0); });
@@ -627,7 +727,15 @@ $('ics').addEventListener('click', () => {
 
 /* ---------- экран владельца ---------- */
 function setStatus(id, st) { const o = db(), b = o.bookings.find((x) => x.id === id); if (b) { b.status = st; saveDb(o); } renderAll(); }
+function renderKpi() {
+  const bk = db().bookings.filter((b) => active(b) && b.n >= TODAY), sum = bk.reduce((a, b) => a + b.total, 0);
+  let busy = 0, tot = 0;
+  for (let i = 0; i < 7; i++) for (const r of roomsReal) for (let h = OPEN; h < CLOSE; h++) { tot++; if (isBusy(TODAY + i, r.id, h)) busy++; }
+  const k = $('okpi'); k.replaceChildren();
+  for (const [v, l] of [[String(bk.length), 'броней (демо)'], [rub(sum), 'сумма броней'], [Math.round((busy / tot) * 100) + '%', 'загрузка, 7 дней']]) { const d = el('div', '', 'kp'); d.append(el('b', v), el('small', l)); k.append(d); }
+}
 function renderOwner() {
+  renderKpi();
   // полоса дней
   const strip = $('ostrip'); strip.replaceChildren();
   const bks = db().bookings.filter((b) => b.n >= TODAY);
@@ -696,12 +804,12 @@ function resetDemo() {
   renderAll();
 }
 document.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', resetDemo));
-function renderAll() { render(); if (!$('owner').hidden) renderOwner(); }
+function renderAll() { render(); if (S.tab === 'owner') renderOwner(); }
 // брони из другой вкладки этого же браузера
 window.addEventListener('storage', (e) => { if (e.key === STORE) { if (S.date != null && S.start && !roomFree(S.date, S.start.room.id, S.start.h, S.hours)) { S.start = null; S.flash = 'Это время только что заняли. Выберите другое.'; } renderAll(); } });
 
 render();
-if (location.hash === '#owner') setTab('owner', false);
+if (location.hash === '#owner' || location.hash === '#how') setTab(location.hash.slice(1), false);
 </script>
 </body>
 </html>
